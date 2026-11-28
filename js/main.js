@@ -44,7 +44,8 @@ const subtitleLocales = {
 	Chinese: 'zh-Hans',
 	TraditionalChinese: 'zh-Hant',
 	Japanese: 'ja',
-	Korean: 'ko'
+	Korean: 'ko',
+	Thai: 'th'
 };
 
 const CHARACTER = 'Hoshino';
@@ -72,7 +73,8 @@ const AUDIO_DETAIL = [
 			],
 			Korean: [
 				"헤에~ 굉장해. 이런 곳은 처음 와 봐."
-			]
+			],
+			Thai: ["ว้าว...! ไม่เคยเห็นอะไรแบบนี้มาก่อนเลย... มองไปทางไหนก็เป็นประกายไปหมด สุดยอดเลย..."]
 		}
 	},
 	{
@@ -84,43 +86,45 @@ const AUDIO_DETAIL = [
 				"Look! It's a fish! Hahaha. It's so cute!"
 			],
 			Chinese: [
-				"看那里！是鱼耶！啊哈哈哈，好可爱！"
+				"啊，你看！是鱼诶！啊哈哈，可爱诶！"
 			],
 			TraditionalChinese: [
 				"你看那個！是魚！啊哈哈哈，好可愛！"
 			],
 			Korean: [
 				"저거 봐! 물고기야! 아하하하, 귀여워!"
-			]
+			],
+			Thai: ["ดูนั่นสิ! ปลาล่ะ! ฮะฮ่าฮ่าฮ่า น่ารักจังเลย!!"]
 		}
 	},
 	{
 		dialog: {
 			Japanese: [
 				"私一人こんなに楽しんでていいのかな…。",
-				"余計な心配だって？",
-				"…そうかな？"
+				"余計な心配だって？…そうかな？",
+				"余計な心配だって？…そうかな？"
 			],
 			English: [
 				"Is it okay that I'm the only one who's having so much fun...?",
-				"I shouldn't worry about that?",
-				"All right, then."
+				"I shouldn't worry about that? All right, then.",
+				"I shouldn't worry about that? All right, then."
 			],
 			Chinese: [
-				"我一个人这么开心真的好吗…。",
-				"你说这是多余的担心？",
-				"…是吗？"
+				"就我一个人这么开心，是不是不太好……？",
+				"你说我想多了？是这样吗……",
+				"你说我想多了？是这样吗……"
 			],
 			TraditionalChinese: [
 				"我一個人這麼開心是可以的嗎…",
-				"你說這是多餘的擔心？",
-				"…是嗎？"
+				"你說這擔心是多餘的？…是嗎？",
+				"你說這擔心是多餘的？…是嗎？"
 			],
 			Korean: [
 				"나 혼자 이렇게 즐거워도 되는 걸까….",
-				"걱정이 안 돼?",
-				"그럼 괜찮아요"
-			]
+				"괜한 걱정이라고? …그럴까나.",
+				"괜한 걱정이라고? …그럴까나."
+			],
+			Thai: ["มีแค่ฉันที่สนุกอยู่คนเดียว แบบนี้จะดีเหรอ","ฉันดูกังวลมากเกินไปเหรอ? นั่นสิน้า~","ฉันดูกังวลมากเกินไปเหรอ? นั่นสิน้า~"]
 		}
 	}
 ];
@@ -232,7 +236,7 @@ function playVoiceline() {
 			track.play().catch(finish);
 
 			if (dialogBox) {
-				textbox.textContent = dialog[window.selectedLanguage][index];
+				textbox.textContent = getSubtitleText(dialog, window.selectedLanguage, index);
 				textbox.style.opacity = 1;
 			}
 		},
@@ -402,6 +406,16 @@ function setMouse(event) {
 	return { x: ax - canvas.width * positionX, y: ay - canvas.height * positionY };
 }
 
+function getSubtitleText(dialog, language, index) {
+	let text = dialog?.[language]?.[index];
+	if (text == null && language === 'Thai') {
+		language = 'English';
+		text = dialog?.[language]?.[index];
+	}
+	textbox.lang = subtitleLocales[language];
+	return text ?? "";
+}
+
 function updateSubtitleLanguage() {
 	let language = subtitleLanguagePreference;
 	if (language === 'auto') {
@@ -415,6 +429,8 @@ function updateSubtitleLanguage() {
 			language = 'Japanese';
 		} else if (primary === 'ko' || primary === 'korean' || primary === 'koreana') {
 			language = 'Korean';
+		} else if (primary === 'th' || primary === 'thai') {
+			language = 'Thai';
 		} else {
 			language = 'English';
 		}
@@ -424,7 +440,7 @@ function updateSubtitleLanguage() {
 	window.selectedLanguage = language;
 	textbox.lang = subtitleLocales[language];
 	const clip = currentTracks.at(-1);
-	if (dialogBox && clip) textbox.textContent = clip.dialog[language][clip.index];
+	if (dialogBox && clip) textbox.textContent = getSubtitleText(clip.dialog, language, clip.index);
 	window.dispatchEvent(new Event('languageChange'));
 }
 
@@ -678,7 +694,8 @@ function load(binaryPaths, atlasPaths) {
                         ],
                         Korean: [
                             "고래?"
-                        ]
+                        ],
+                        Thai: ["นั่นคือที่เรียกว่าวาฬเหรอ?"]
                     },
                     dialogPosition: {
                         x: introDialogX,
@@ -702,13 +719,13 @@ function load(binaryPaths, atlasPaths) {
                         track.play();
                         if (dialogBox) {
                             const selectedLanguage = window.selectedLanguage || 'Japanese';
-                            textbox.innerHTML = introAudioDetail.dialog[selectedLanguage][i];
+                            textbox.innerHTML = getSubtitleText(introAudioDetail.dialog, selectedLanguage, i);
                             textbox.style.opacity = 1;
 
                             // 添加语言切换监听
                             const updateText = () => {
                                 const currentLanguage = window.selectedLanguage || 'Japanese';
-                                textbox.innerHTML = introAudioDetail.dialog[currentLanguage][i];
+                                textbox.innerHTML = getSubtitleText(introAudioDetail.dialog, currentLanguage, i);
                             };
                             window.addEventListener('languageChange', updateText);
 
