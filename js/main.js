@@ -14,7 +14,7 @@ let positionX = 0;
 let positionY = 0;
 let targetFps = 60;
 let bgmfile = './assets/audio/Shooting Stars.flac';
-let bgmvolume = 0;
+let bgmvolume = 0.2;
 let bgm;
 let bufferColor = [0.3, 0.3, 0.3];
 
@@ -49,7 +49,7 @@ const subtitleLocales = {
 };
 
 const CHARACTER = 'Hoshino';
-let modelResolution = '8k';
+let modelResolution = '2k';
 let loadingResolution;
 let modelAtlases;
 const HAS_A = { eye: false, point: true };
@@ -145,7 +145,7 @@ const EYE_CLAMP_Y = EYE_CLAMP_X * (9 / 16);
 const EYE_STEP = 10;
 
 let mousePos = { x: 0, y: 0 };
-let volume = 0.5;
+let volume = 0.2;
 let mouseOptions = { voicelines: true, headpatting: true, mousetracking: true, drawHitboxes: false };
 
 // Helper clamp function. Math does not appear to have clamp() in this version.
